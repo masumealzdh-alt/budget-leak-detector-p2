@@ -1,9 +1,4 @@
-"""Månadsöversikt, kategorisering och separat AI-analys.
 
-Alla bokförda in- och utbetalningar bevaras i en gemensam huvudtabell.
-Reglerna kategoriserar med explicita, granskbara matchningar. Okända
-transaktioner lämnas okategoriserade; interna överföringar gissas inte.
-"""
 import re
 
 import numpy as np
