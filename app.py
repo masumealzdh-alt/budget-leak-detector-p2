@@ -15,27 +15,46 @@ from finance import (
 st.set_page_config(page_title="Budget Leak Detector", layout="wide", initial_sidebar_state="expanded")
 st.markdown("""
 <style>
+    /* Ljust färgschema och inga Streamlit-menyknappar. */
+    :root, .stApp { color-scheme: light; }
+    #MainMenu,
+    [data-testid="stMainMenu"],
+    [data-testid="stMainMenuButton"],
+    [data-testid="stAppDeployButton"],
+    .stAppDeployButton { display: none !important; }
     .stApp { background-color: #FDF2F8; color: #4A1942; }
     [data-testid="stSidebar"] { background-color: #FCE4EC; }
     [data-testid="stHeader"] { background-color: #FDF2F8; }
     .stApp h1, .stApp h2, .stApp h3 { color: #AD1457 !important; }
     .block-container, [data-testid="stMainBlockContainer"] {
-        max-width: 1440px; padding: 3.2rem 1.5rem 1.2rem;
+        max-width: 1440px; padding: 4rem 1.5rem 1.2rem;
     }
-    [data-testid="stVerticalBlock"] { gap: 0.55rem; }
-    [data-testid="stHorizontalBlock"] { gap: 0.7rem; }
-    [data-testid="stSidebar"] [data-testid="stVerticalBlock"] { gap: 0.65rem; }
-    .stApp h1 { font-size: 1.85rem; padding: 0; margin: 0; }
-    .stApp h2 { font-size: 1.3rem; padding: 0.15rem 0; }
-    .stApp h3 { font-size: 1.05rem; padding: 0.15rem 0; }
-    [data-testid="stCaptionContainer"] p { margin: 0; font-size: 0.8rem; }
-    [data-testid="stTabs"] [role="tablist"] { gap: 0.6rem; }
+    /* Kompakt, men med läsbara radavstånd och luft mellan text och kort. */
+    [data-testid="stVerticalBlock"] { gap: 0.95rem !important; }
+    [data-testid="stHorizontalBlock"] { gap: 0.9rem; }
+    [data-testid="stSidebar"] [data-testid="stVerticalBlock"] { gap: 0.85rem !important; }
+    [data-testid="stHeading"] { margin-bottom: 0.2rem !important; }
+    .stApp h1, .stApp h2, .stApp h3 {
+        line-height: 1.3 !important; margin: 0 !important;
+        padding: 0.15rem 0 0.4rem !important;
+    }
+    .stApp h1 { font-size: 1.85rem; }
+    .stApp h2 { font-size: 1.3rem; }
+    .stApp h3 { font-size: 1.1rem; }
+    [data-testid="stCaptionContainer"] {
+        padding: 0.1rem 0 0.35rem;
+    }
+    [data-testid="stCaptionContainer"] p {
+        margin: 0 !important; font-size: 0.85rem; line-height: 1.5;
+        color: #76556E;
+    }
+    [data-testid="stTabs"] [role="tablist"] { gap: 0.85rem; margin-bottom: 0.3rem; }
     [data-testid="stMetric"] {
         background-color: #FFFFFF; border: 1px solid #F3C4D7;
-        border-radius: 9px; padding: 8px 11px;
+        border-radius: 9px; padding: 12px 14px;
     }
-    [data-testid="stMetricValue"] { color: #AD1457 !important; font-size: 1.5rem; }
-    [data-testid="stMetricLabel"] { font-size: 0.8rem; }
+    [data-testid="stMetricValue"] { color: #AD1457 !important; font-size: 1.5rem; line-height: 1.4; }
+    [data-testid="stMetricLabel"] { font-size: 0.85rem; line-height: 1.4; }
     @media (max-width: 800px) {
         .block-container, [data-testid="stMainBlockContainer"] { padding-left: 0.8rem; padding-right: 0.8rem; }
         [data-testid="stMetricValue"] { font-size: 1.15rem; }
@@ -90,15 +109,18 @@ def donut(data, colors):
         st.info("Inga transaktioner i den här gruppen under vald månad.")
         return
     palette = [colors[i % len(colors)] for i in range(len(data))]
+    # Reservera plats för både cirkeln och kategorierna under den.
+    legend_rows = (len(data) + 1) // 2
+    chart_height = max(245, 175 + legend_rows * 22)
     chart = (alt.Chart(data)
-        .mark_arc(innerRadius=40, outerRadius=75, stroke="#FFFFFF", strokeWidth=1.5)
+        .mark_arc(innerRadius=38, outerRadius=65, stroke="#FFFFFF", strokeWidth=1.5)
         .encode(theta=alt.Theta("Amount:Q", stack=True),
                 color=alt.Color("Category:N", title=None,
                     scale=alt.Scale(domain=data["Category"].tolist(), range=palette),
-                    legend=alt.Legend(orient="bottom", columns=2, labelLimit=180, labelFontSize=11)),
+                    legend=alt.Legend(orient="bottom", columns=2, labelLimit=180, labelFontSize=12, rowPadding=5, columnPadding=14, offset=12)),
                 tooltip=[alt.Tooltip("Category:N", title="Kategori"),
                          alt.Tooltip("Amount:Q", title="Belopp", format=",.2f")])
-        .properties(height=164, background="#FFFFFF")
+        .properties(height=chart_height, background="#FFFFFF")
         .configure_view(stroke=None)
         .configure_legend(labelColor="#4A1942"))
     st.altair_chart(chart, theme=None, use_container_width=True)
@@ -132,7 +154,7 @@ with st.sidebar:
 if upload is None:
     for key in ("ledger", "ledger_signature", "reserved_count"):
         st.session_state.pop(key, None)
-    st.info("Ladda upp ditt Nordea-kontoutdrag i sidopanelen för att visa din månadsöversikt.")
+    st.info("Ladda upp ditt kontoutdrag i sidopanelen för att visa din månadsöversikt.")
     st.stop()
 
 try:
